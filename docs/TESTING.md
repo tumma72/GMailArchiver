@@ -169,6 +169,7 @@ from gmailarchiver.db_manager import DBManager
 # Test Fixtures
 # ============================================================================
 
+
 @pytest.fixture
 def sample_message_data() -> dict[str, Any]:
     """Sample message data for testing."""
@@ -179,9 +180,11 @@ def sample_message_data() -> dict[str, Any]:
         # ...
     }
 
+
 # ============================================================================
 # Initialization Tests
 # ============================================================================
+
 
 class TestDBManagerInitialization:
     """Tests for DBManager initialization."""
@@ -197,9 +200,11 @@ class TestDBManagerInitialization:
         with pytest.raises(FileNotFoundError):
             DBManager(temp_db_path, auto_create=False)
 
+
 # ============================================================================
 # Message Operations Tests
 # ============================================================================
+
 
 class TestMessageOperations:
     """Tests for message CRUD operations."""
@@ -220,11 +225,14 @@ Use descriptive names that explain the scenario and expected outcome:
 ```python
 # Pattern: test_<method>_<scenario>_<expected_result>
 
+
 def test_record_archived_message_success(self):
     """Test recording a new archived message."""
 
+
 def test_record_duplicate_gmail_id_fails(self):
     """Test that duplicate gmail_id raises error."""
+
 
 def test_validate_schema_on_init(self):
     """Test that schema is validated on initialization."""
@@ -292,6 +300,7 @@ async def db_with_test_data(db_manager: DBManager) -> AsyncGenerator[DBManager]:
     yield db_manager
     # No need to close - db_manager fixture handles cleanup
 
+
 # WRONG: Creating duplicate db_manager
 @pytest.fixture
 async def db_manager(v11_db: str) -> DBManager:  # DON'T DO THIS!
@@ -353,6 +362,7 @@ def v11_db_factory(temp_dir: Path):
 
     return _factory
 
+
 # Usage in test
 def test_multiple_databases(v11_db_factory):
     db1 = v11_db_factory("db1.db")
@@ -377,6 +387,7 @@ Date: Mon, 01 Jan 2024 00:00:00 +0000
 
 This is a test message body.
 """
+
 
 @pytest.fixture
 def sample_message_data() -> dict[str, Any]:
@@ -428,6 +439,7 @@ class ManagedConnection(sqlite3.Connection):
         except Exception:
             pass
 
+
 # Installed globally in conftest.py
 sqlite3.connect = _managed_connect
 ```
@@ -438,6 +450,7 @@ Mock Gmail API calls to avoid network dependencies:
 
 ```python
 from unittest.mock import MagicMock, patch
+
 
 def test_list_messages_success(self):
     """Test listing messages from Gmail API."""
@@ -465,6 +478,7 @@ def mock_credentials():
     creds.expired = False
     creds.token = "mock_token"
     return creds
+
 
 def test_authenticate_with_valid_token(mock_credentials, temp_dir):
     """Test authentication when valid token exists."""
@@ -534,6 +548,7 @@ class TestClassAUnit:
         a = ClassA(mock_dependency)
         assert a.method() == expected
 
+
 # 2. Integration: Test A + B
 class TestClassAWithClassB:
     """Integration tests for ClassA consumed by ClassB."""
@@ -547,6 +562,7 @@ class TestClassAWithClassB:
         b = ClassB(class_a_for_b)
         assert b.workflow() == expected
 
+
 # 3. Integration: Test A + C
 class TestClassAWithClassC:
     """Integration tests for ClassA consumed by ClassC."""
@@ -559,6 +575,7 @@ class TestClassAWithClassC:
     def test_c_uses_a_correctly(self, class_a_for_c):
         c = ClassC(class_a_for_c)
         assert c.operation() == expected
+
 
 # 4. Integration: Test A + B + C together
 class TestClassABCIntegration:
@@ -593,6 +610,7 @@ class TestHybridStorageUnit:
         storage.archive_message(msg, "gmail123", path)
         mock_db.record_archived_message.assert_called_once()
 
+
 # Integration Test (tests/integration/data/test_hybrid_db_integration.py)
 class TestHybridStorageWithDB:
     """Integration tests with real DBManager."""
@@ -622,10 +640,10 @@ class TestParseAge:
     """Unit tests for age parsing utility."""
 
     def test_parse_years(self):
-        assert parse_age("3y") == timedelta(days=3*365)
+        assert parse_age("3y") == timedelta(days=3 * 365)
 
     def test_parse_months(self):
-        assert parse_age("6m") == timedelta(days=6*30)
+        assert parse_age("6m") == timedelta(days=6 * 30)
 
     def test_invalid_format_raises(self):
         with pytest.raises(ValueError):
@@ -671,9 +689,11 @@ Test command-line interface:
 from typer.testing import CliRunner
 from gmailarchiver.__main__ import app
 
+
 @pytest.fixture
 def runner():
     return CliRunner()
+
 
 class TestMigrateCommand:
     """Test 'gmailarchiver migrate' command."""
@@ -697,12 +717,15 @@ Test input validation and path safety:
 class TestPathValidator:
     """Security tests for path validation."""
 
-    @pytest.mark.parametrize("malicious_path", [
-        "../../../etc/passwd",
-        "/absolute/path/outside/base",
-        "symlink_attack",
-        "path/with/../traversal",
-    ])
+    @pytest.mark.parametrize(
+        "malicious_path",
+        [
+            "../../../etc/passwd",
+            "/absolute/path/outside/base",
+            "symlink_attack",
+            "path/with/../traversal",
+        ],
+    )
     def test_rejects_malicious_paths(self, malicious_path):
         """Test that malicious paths are rejected."""
         with pytest.raises(PathValidationError):
@@ -752,6 +775,7 @@ class TestOrdered:
         # Fails if test_1 didn't run first!
         use(self.state)
 
+
 # DO: Independent tests with fixtures
 class TestIndependent:
     def test_create_and_verify(self, temp_db):
@@ -774,6 +798,7 @@ assert db.schema_version == "1.2", f"Expected v1.2, got {db.schema_version}"
 with pytest.raises(ValueError, match="Invalid age format"):
     parse_age("invalid")
 
+
 # DO: Check multiple aspects in integration tests
 def test_import_creates_records(self, db, archive):
     result = import_archive(archive, db)
@@ -781,6 +806,7 @@ def test_import_creates_records(self, db, archive):
     assert result.messages_imported == 3
     assert result.errors == []
     assert db.get_message_count() == 3
+
 
 # DON'T: Vague assertions
 assert result  # What exactly are we checking?

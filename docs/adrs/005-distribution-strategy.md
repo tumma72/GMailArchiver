@@ -259,18 +259,18 @@ import sys
 from pathlib import Path
 
 a = Analysis(
-    ['src/gmailarchiver/__main__.py'],
+    ["src/gmailarchiver/__main__.py"],
     pathex=[],
     binaries=[],
     datas=[
-        ('src/gmailarchiver/config', 'gmailarchiver/config'),
-        ('src/gmailarchiver/web/static', 'gmailarchiver/web/static'),
+        ("src/gmailarchiver/config", "gmailarchiver/config"),
+        ("src/gmailarchiver/web/static", "gmailarchiver/web/static"),
     ],
     hiddenimports=[
-        'googleapiclient',
-        'google.auth',
-        'sqlite3',
-        'uvicorn',
+        "googleapiclient",
+        "google.auth",
+        "sqlite3",
+        "uvicorn",
     ],
     hookspath=[],
     hooksconfig={},
@@ -291,7 +291,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='gmailarchiver',
+    name="gmailarchiver",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -307,15 +307,15 @@ exe = EXE(
 )
 
 # macOS: Create .app bundle
-if sys.platform == 'darwin':
+if sys.platform == "darwin":
     app = BUNDLE(
         exe,
-        name='GmailArchiver.app',
-        icon='assets/icon.icns',
-        bundle_identifier='io.gmailarchiver.app',
+        name="GmailArchiver.app",
+        icon="assets/icon.icns",
+        bundle_identifier="io.gmailarchiver.app",
         info_plist={
-            'CFBundleShortVersionString': '1.0.0',
-            'NSHighResolutionCapable': True,
+            "CFBundleShortVersionString": "1.0.0",
+            "NSHighResolutionCapable": True,
         },
     )
 ```
@@ -555,25 +555,25 @@ import requests
 from packaging import version
 from gmailarchiver import __version__
 
+
 def check_for_updates() -> dict | None:
     """Check GitHub Releases for newer version"""
 
     try:
         response = requests.get(
-            "https://api.github.com/repos/yourusername/gmailarchiver/releases/latest",
-            timeout=5
+            "https://api.github.com/repos/yourusername/gmailarchiver/releases/latest", timeout=5
         )
         response.raise_for_status()
         latest = response.json()
 
-        latest_version = latest['tag_name'].lstrip('v')
+        latest_version = latest["tag_name"].lstrip("v")
         current_version = __version__
 
         if version.parse(latest_version) > version.parse(current_version):
             return {
-                'version': latest_version,
-                'url': latest['html_url'],
-                'assets': latest['assets']
+                "version": latest_version,
+                "url": latest["html_url"],
+                "assets": latest["assets"],
             }
 
         return None

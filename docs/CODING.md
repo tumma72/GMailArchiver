@@ -89,6 +89,7 @@ from collections.abc import Generator, Callable, Sequence
 from pathlib import Path
 from typing import Any
 
+
 # Function signatures - always typed
 def process_message(
     msg_id: str,
@@ -98,22 +99,23 @@ def process_message(
     """Returns (offset, length)."""
     ...
 
+
 # Optional values - use union with None
-def get_message(msg_id: str) -> dict[str, Any] | None:
-    ...
+def get_message(msg_id: str) -> dict[str, Any] | None: ...
+
 
 # Generator functions
-def iter_messages(archive: Path) -> Generator[Message]:
-    ...
+def iter_messages(archive: Path) -> Generator[Message]: ...
+
 
 # Callbacks
 ProgressCallback = Callable[[int, int, str], None]
 
+
 def import_archive(
     path: Path,
     progress_callback: ProgressCallback | None = None,
-) -> ImportResult:
-    ...
+) -> ImportResult: ...
 ```
 
 ### Return Type Conventions
@@ -201,16 +203,19 @@ Define custom exceptions for domain-specific errors:
 ```python
 class DBManagerError(Exception):
     """Raised when database operations fail."""
+
     pass
 
 
 class SchemaValidationError(DBManagerError):
     """Raised when schema validation fails."""
+
     pass
 
 
 class IntegrityError(Exception):
     """Raised when mbox/database consistency checks fail."""
+
     pass
 ```
 
@@ -260,20 +265,20 @@ def connect_database(db_path: Path) -> sqlite3.Connection:
 
 ```python
 # DO: Parameterized query (safe)
-cursor.execute(
-    "SELECT * FROM messages WHERE gmail_id = ?",
-    (gmail_id,)
-)
+cursor.execute("SELECT * FROM messages WHERE gmail_id = ?", (gmail_id,))
 
 # DO: Named parameters for complex queries
-cursor.execute("""
+cursor.execute(
+    """
     INSERT INTO messages (gmail_id, subject, archive_file)
     VALUES (:gmail_id, :subject, :archive_file)
-""", {
-    "gmail_id": msg.gmail_id,
-    "subject": msg.subject,
-    "archive_file": str(archive_path),
-})
+""",
+    {
+        "gmail_id": msg.gmail_id,
+        "subject": msg.subject,
+        "archive_file": str(archive_path),
+    },
+)
 
 # DON'T: String formatting (SQL injection risk!)
 cursor.execute(f"SELECT * FROM messages WHERE gmail_id = '{gmail_id}'")
@@ -294,6 +299,7 @@ def _transaction(self) -> Generator[None]:
         self.conn.rollback()
         logger.error(f"Transaction rolled back: {e}")
         raise
+
 
 # Usage
 with self._transaction():
@@ -342,18 +348,22 @@ Use dataclasses for structured return values:
 ```python
 from dataclasses import dataclass
 
+
 @dataclass
 class ImportResult:
     """Result of importing an archive file."""
+
     archive_file: str
     messages_imported: int
     messages_skipped: int
     messages_failed: int
     errors: list[str]
 
+
 @dataclass
 class ConsolidationResult:
     """Result of consolidating multiple archives."""
+
     output_file: str
     source_files: list[str]
     total_messages: int
@@ -405,6 +415,7 @@ Use optional callbacks for progress reporting:
 
 ```python
 ProgressCallback = Callable[[int, int, str], None]
+
 
 def import_archive(
     path: Path,

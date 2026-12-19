@@ -132,11 +132,11 @@ workflow = (
     .add_step(FilterGmailMessagesStep(self.archiver))
     .add_conditional_step(
         WriteMessagesStep(self.archiver),
-        lambda ctx: bool(ctx.get(ContextKeys.TO_ARCHIVE)) and not ctx.get("dry_run")
+        lambda ctx: bool(ctx.get(ContextKeys.TO_ARCHIVE)) and not ctx.get("dry_run"),
     )
     .add_conditional_step(
         ValidateArchiveStep(self.storage.db),
-        lambda ctx: ctx.get(ContextKeys.ARCHIVED_COUNT, 0) > 0 and not ctx.get("dry_run")
+        lambda ctx: ctx.get(ContextKeys.ARCHIVED_COUNT, 0) > 0 and not ctx.get("dry_run"),
     )
 )
 

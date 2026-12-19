@@ -267,9 +267,9 @@ table = TableWidget(title="Search Results")
 
 # Add columns with appropriate content modes
 table.add_column("Subject", content="cut", ratio=2)  # Can truncate, gets more space
-table.add_column("From", content="cut")              # Can truncate
+table.add_column("From", content="cut")  # Can truncate
 table.add_column("Date", content="cut", max_width=16)  # Fixed max width
-table.add_column("Message-ID", content="full")       # Must be fully visible
+table.add_column("Message-ID", content="full")  # Must be fully visible
 
 # Add data rows
 table.add_row("Meeting notes...", "alice@example.com", "2024-01-15 10:30", "<msg123@example.com>")
@@ -396,6 +396,7 @@ Used when total is known. Shows percentage, count, and ETA.
 **API Pattern for Network Operations with Progress**:
 ```python
 with seq.task("Moving to trash", total=len(message_ids)) as task:
+
     def on_progress(count: int) -> None:
         task.advance(count - last_count)
 
@@ -467,8 +468,10 @@ For operations with streaming output, use `show_logs=True` to display a scrollin
 with ctx.ui.task_sequence(show_logs=True) as seq:
     # Task 1: Discovery (spinner with live counter)
     with seq.task("Scanning messages from Gmail") as t:
+
         def progress(count, page):
             t.set_status(f"Scanning messages from Gmail... {count:,} found")
+
         messages = client.list_messages(query, progress_callback=progress)
         t.complete(f"Found {len(messages):,} messages")
 
@@ -637,15 +640,17 @@ Suggestions should be contextual to what happened:
 
 ```python
 # Simple suggestions list
-ctx.show_suggestions([
-    "Check archive status: gmailarchiver status",
-    "Verify integrity: gmailarchiver verify-integrity"
-])
+ctx.show_suggestions(
+    [
+        "Check archive status: gmailarchiver status",
+        "Verify integrity: gmailarchiver verify-integrity",
+    ]
+)
 
 # With contextual header
 ctx.show_suggestions(
     suggestions=["Review duplicates: gmailarchiver dedupe --dry-run"],
-    context="Since 10 duplicates were skipped"
+    context="Since 10 duplicates were skipped",
 )
 ```
 

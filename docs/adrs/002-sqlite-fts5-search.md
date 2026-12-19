@@ -260,7 +260,8 @@ END;
 def search_messages(query: str, limit: int = 100) -> list[dict]:
     """Full-text search with snippets and ranking"""
 
-    results = db.execute("""
+    results = db.execute(
+        """
         SELECT
             m.gmail_id,
             m.subject,
@@ -273,17 +274,19 @@ def search_messages(query: str, limit: int = 100) -> list[dict]:
         WHERE fts MATCH ?
         ORDER BY rank
         LIMIT ?
-    """, (query, limit)).fetchall()
+    """,
+        (query, limit),
+    ).fetchall()
 
     return [dict(row) for row in results]
 
 
 # Example queries
-search_messages('project AND timeline')           # Boolean AND
-search_messages('meeting OR conference')          # Boolean OR
-search_messages('budget NOT approved')            # Boolean NOT
-search_messages('"quarterly review"')             # Phrase search
-search_messages('subject:invoice from:accounting')  # Column-specific
+search_messages("project AND timeline")  # Boolean AND
+search_messages("meeting OR conference")  # Boolean OR
+search_messages("budget NOT approved")  # Boolean NOT
+search_messages('"quarterly review"')  # Phrase search
+search_messages("subject:invoice from:accounting")  # Column-specific
 ```
 
 ### Indexing Strategy

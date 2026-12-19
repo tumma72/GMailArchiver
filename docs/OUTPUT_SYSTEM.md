@@ -49,19 +49,24 @@ with output.progress_context("Running validation checks", total=4) as progress:
     progress.update(task, advance=1)
 
 # Show results
-output.show_report("Validation Results", {
-    "Count Check": "✓ PASSED",
-    "Database Check": "✓ PASSED",
-    "Integrity Check": "✗ FAILED",
-    "Spot Check": "✓ PASSED"
-})
+output.show_report(
+    "Validation Results",
+    {
+        "Count Check": "✓ PASSED",
+        "Database Check": "✓ PASSED",
+        "Integrity Check": "✗ FAILED",
+        "Spot Check": "✓ PASSED",
+    },
+)
 
 # Suggest next steps on failure
 if not all_passed:
-    output.suggest_next_steps([
-        "Verify database integrity: gmailarchiver verify-integrity",
-        "Repair database: gmailarchiver repair --no-dry-run"
-    ])
+    output.suggest_next_steps(
+        [
+            "Verify database integrity: gmailarchiver verify-integrity",
+            "Repair database: gmailarchiver repair --no-dry-run",
+        ]
+    )
 
 # End operation
 output.end_operation(success=False, summary="Validation failed")
@@ -540,7 +545,7 @@ with output.progress_context("Processing", total=1000) as progress:
             progress.update(task, advance=1)
 
         if i % 100 == 0:
-            output.task_complete(f"Batch {i//100}", success=True, elapsed=1.0)
+            output.task_complete(f"Batch {i // 100}", success=True, elapsed=1.0)
 
 output.end_operation(success=True)
 ```
@@ -553,15 +558,17 @@ output.start_operation("risky", "Running risky operation")
 try:
     # Risky operation
     if error_condition:
-        output.suggest_next_steps([
-            "Check your configuration file",
-            "Verify permissions: chmod 644 file.txt",
-            "Contact support if issue persists"
-        ])
+        output.suggest_next_steps(
+            [
+                "Check your configuration file",
+                "Verify permissions: chmod 644 file.txt",
+                "Contact support if issue persists",
+            ]
+        )
         output.error(
             "Operation failed due to permission error",
             suggestion="Run 'chmod 644 file.txt' to fix permissions",
-            exit_code=1
+            exit_code=1,
         )
 except Exception as e:
     output.error(f"Unexpected error: {e}", exit_code=1)

@@ -77,11 +77,7 @@ offset, length = storage.archive_message(msg, gmail_id, archive_path)
 
 **Error Handling**:
 ```python
-ctx.fail_and_exit(
-    title="Error Title",
-    message="What went wrong",
-    suggestion="How to fix it"
-)
+ctx.fail_and_exit(title="Error Title", message="What went wrong", suggestion="How to fix it")
 ```
 
 ### Code Quality Requirements

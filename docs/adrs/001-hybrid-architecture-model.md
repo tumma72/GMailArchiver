@@ -196,13 +196,13 @@ def get_message(gmail_id: str) -> EmailMessage:
     # 1. Query database for offset
     row = db.execute(
         "SELECT archive_file, mbox_offset, mbox_length FROM messages WHERE gmail_id = ?",
-        (gmail_id,)
+        (gmail_id,),
     ).fetchone()
 
     # 2. Seek directly to message in mbox file
-    with open(row['archive_file'], 'rb') as f:
-        f.seek(row['mbox_offset'])
-        raw_message = f.read(row['mbox_length'])
+    with open(row["archive_file"], "rb") as f:
+        f.seek(row["mbox_offset"])
+        raw_message = f.read(row["mbox_length"])
 
     # 3. Parse and return
     return email.message_from_bytes(raw_message)
@@ -222,10 +222,13 @@ def rebuild_index(archive_file: str):
         metadata = extract_metadata(message)
 
         # Record in database with current offset
-        db.execute("""
+        db.execute(
+            """
             INSERT INTO messages (gmail_id, mbox_offset, mbox_length, ...)
             VALUES (?, ?, ?, ...)
-        """, (metadata['gmail_id'], offset, len(message.as_bytes()), ...))
+        """,
+            (metadata["gmail_id"], offset, len(message.as_bytes()), ...),
+        )
 
         offset += len(message.as_bytes())
 ```

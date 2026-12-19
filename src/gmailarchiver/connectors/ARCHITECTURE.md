@@ -504,6 +504,7 @@ import pytest
 from unittest.mock import AsyncMock, patch, MagicMock
 from google.oauth2.credentials import Credentials
 
+
 @pytest.fixture
 def mock_credentials():
     """Create mock OAuth credentials for testing."""
@@ -513,6 +514,7 @@ def mock_credentials():
     creds.expired = False
     creds.valid = True
     return creds
+
 
 # Test 1: Factory method with mocked auth
 @pytest.mark.asyncio
@@ -530,6 +532,7 @@ async def test_create_with_default_credentials(mock_credentials):
         finally:
             await client.close()
 
+
 # Test 2: Direct construction (testing pattern)
 @pytest.mark.asyncio
 async def test_direct_construction_for_testing(mock_credentials):
@@ -537,6 +540,7 @@ async def test_direct_construction_for_testing(mock_credentials):
     # Direct construction allows full control - no auth mocking needed
     async with GmailClient(mock_credentials) as client:
         assert client._credentials == mock_credentials
+
 
 # Test 3: Factory with custom credentials file
 @pytest.mark.asyncio
@@ -557,6 +561,7 @@ async def test_create_with_custom_credentials(mock_credentials, tmp_path):
             )
         finally:
             await client.close()
+
 
 # Test 4: Auth failure propagation
 @pytest.mark.asyncio
@@ -587,6 +592,7 @@ async def test_rate_limiter_backs_off_on_429():
     assert wait_time == 5.0  # Respects Retry-After
     assert limiter.refill_rate < initial_rate  # Rate reduced
 
+
 @pytest.mark.asyncio
 async def test_client_uses_http2(mock_credentials):
     """Test that client creates HTTP/2 connection."""
@@ -612,6 +618,7 @@ def mock_gmail_api():
         "messages": [{"id": "msg1"}, {"id": "msg2"}],
         "nextPageToken": None,
     }
+
 
 @pytest.fixture
 def mock_rate_limited_response():

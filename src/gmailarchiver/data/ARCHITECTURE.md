@@ -70,13 +70,13 @@ The data layer manages all persistent state: SQLite database and mbox file opera
 ```python
 # What core layer CAN import:
 from gmailarchiver.data import (
-    HybridStorage,           # Primary data gateway
-    SchemaManager,           # Version checking
-    SchemaVersion,           # Version enum
-    SchemaCapability,        # Feature flags
-    SchemaVersionError,      # Error type
-    IntegrityError,          # Error type
-    HybridStorageError,      # Error type
+    HybridStorage,  # Primary data gateway
+    SchemaManager,  # Version checking
+    SchemaVersion,  # Version enum
+    SchemaCapability,  # Feature flags
+    SchemaVersionError,  # Error type
+    IntegrityError,  # Error type
+    HybridStorageError,  # Error type
 )
 
 # What core layer should NOT import:

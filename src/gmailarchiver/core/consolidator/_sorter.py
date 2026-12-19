@@ -109,6 +109,6 @@ class MessageSorter:
         try:
             dt = parsedate_to_datetime(date_str)
             return dt.timestamp()
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             # Return epoch for invalid dates (sorts to beginning)
             return 0.0
