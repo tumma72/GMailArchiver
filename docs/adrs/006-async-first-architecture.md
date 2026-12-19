@@ -160,10 +160,7 @@ class HybridStorage:
     async def write_message(self, message: EmailMessage) -> int:
         """Async write with thread pool for file I/O."""
         # CPU-bound compression runs in thread pool
-        offset = await asyncio.to_thread(
-            self._write_to_mbox_sync,
-            message
-        )
+        offset = await asyncio.to_thread(self._write_to_mbox_sync, message)
         # Database write is native async
         await self.db.record_archived_message(...)
         return offset

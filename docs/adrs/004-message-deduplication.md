@@ -232,36 +232,42 @@ def deduplicate_archives(dry_run: bool = True) -> dict:
     """).fetchall()
 
     stats = {
-        'total_duplicates': sum(d['count'] - 1 for d in duplicates),
-        'duplicate_groups': len(duplicates),
-        'space_saved': 0,
-        'kept_messages': [],
-        'removed_messages': []
+        "total_duplicates": sum(d["count"] - 1 for d in duplicates),
+        "duplicate_groups": len(duplicates),
+        "space_saved": 0,
+        "kept_messages": [],
+        "removed_messages": [],
     }
 
     # 2. For each duplicate group, keep newest
     for dup in duplicates:
-        messages = db.execute("""
+        messages = db.execute(
+            """
             SELECT gmail_id, date, size_bytes, archive_file
             FROM messages
             WHERE rfc_message_id = ?
             ORDER BY date DESC
-        """, (dup['rfc_message_id'],)).fetchall()
+        """,
+            (dup["rfc_message_id"],),
+        ).fetchall()
 
         # Keep first (newest), mark others as duplicates
         keep_msg = messages[0]
-        stats['kept_messages'].append(keep_msg['gmail_id'])
+        stats["kept_messages"].append(keep_msg["gmail_id"])
 
         for remove_msg in messages[1:]:
-            stats['removed_messages'].append(remove_msg['gmail_id'])
-            stats['space_saved'] += remove_msg['size_bytes']
+            stats["removed_messages"].append(remove_msg["gmail_id"])
+            stats["space_saved"] += remove_msg["size_bytes"]
 
             if not dry_run:
-                db.execute("""
+                db.execute(
+                    """
                     UPDATE messages
                     SET is_duplicate = 1, duplicate_of = ?
                     WHERE gmail_id = ?
-                """, (keep_msg['gmail_id'], remove_msg['gmail_id']))
+                """,
+                    (keep_msg["gmail_id"], remove_msg["gmail_id"]),
+                )
 
     return stats
 
@@ -289,9 +295,9 @@ def consolidate_archives(output_file: str, dedupe: bool = True):
 
         for msg in messages:
             # Read message from original archive
-            with open(msg['archive_file'], 'rb') as f:
-                f.seek(msg['mbox_offset'])
-                raw = f.read(msg['mbox_length'])
+            with open(msg["archive_file"], "rb") as f:
+                f.seek(msg["mbox_offset"])
+                raw = f.read(msg["mbox_length"])
 
             # Write to new archive
             email_msg = email.message_from_bytes(raw)
@@ -348,6 +354,7 @@ def consolidate(input_files: list, output_file: str):
     # Read from input_files, write to new output_file
     pass
 
+
 # ❌ WRONG: Modify in-place
 def dedupe_in_place(archive_file: str):
     # NEVER do this - risk of data loss
@@ -389,14 +396,14 @@ def validate_consolidation(original_files: list, consolidated_file: str):
     original_unique = set()
     for f in original_files:
         for msg in mailbox.mbox(f):
-            mid = msg.get('Message-ID')
+            mid = msg.get("Message-ID")
             if mid:
                 original_unique.add(mid)
 
     # Count unique Message-IDs in consolidated
     consolidated_unique = set()
     for msg in mailbox.mbox(consolidated_file):
-        mid = msg.get('Message-ID')
+        mid = msg.get("Message-ID")
         if mid:
             consolidated_unique.add(mid)
 
@@ -417,9 +424,9 @@ def validate_consolidation(original_files: list, consolidated_file: str):
 def get_message_id(email_msg) -> str:
     """Get Message-ID or generate fallback"""
 
-    mid = email_msg.get('Message-ID')
+    mid = email_msg.get("Message-ID")
     if mid:
-        return mid.strip('<>')
+        return mid.strip("<>")
 
     # Generate synthetic Message-ID from content
     # (never matches real Message-IDs, so never considered duplicate)
@@ -437,10 +444,10 @@ def normalize_message_id(mid: str) -> str:
     """Normalize Message-ID for comparison"""
 
     # Strip angle brackets
-    mid = mid.strip('<>')
+    mid = mid.strip("<>")
 
     # Validate format (local@domain)
-    if '@' not in mid:
+    if "@" not in mid:
         # Malformed, treat as synthetic
         return f"malformed-{hashlib.sha256(mid.encode()).hexdigest()}@gmailarchiver.local"
 
@@ -458,7 +465,7 @@ def are_true_duplicates(msg1, msg2) -> bool:
     """Verify duplicates have identical content"""
 
     # Primary: Message-ID match
-    if msg1.get('Message-ID') != msg2.get('Message-ID'):
+    if msg1.get("Message-ID") != msg2.get("Message-ID"):
         return False
 
     # Secondary: Content hash verification

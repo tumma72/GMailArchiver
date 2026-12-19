@@ -125,9 +125,11 @@ A Step is a **reusable async unit of work** with a defined interface:
 from typing import Protocol, Any
 from dataclasses import dataclass, field
 
+
 @dataclass
 class StepResult[T]:
     """Result from step execution."""
+
     success: bool
     data: T | None = None
     error: str | None = None
@@ -199,9 +201,11 @@ from dataclasses import dataclass
 from gmailarchiver.core.workflows.step import Step, StepContext, StepResult, ContextKeys
 from gmailarchiver.shared.protocols import ProgressReporter
 
+
 @dataclass
 class ScanOutput:
     """Typed output for ScanMboxStep."""
+
     archive_file: str
     total_messages: int
     scanned_messages: list[tuple[str, int, int]]  # (rfc_id, offset, length)
@@ -284,6 +288,7 @@ The `WorkflowComposer` composes steps into executable workflows with support for
 
 ```python
 from collections.abc import Callable
+
 
 class WorkflowComposer:
     """Composes steps into executable workflows.
@@ -379,11 +384,11 @@ workflow = (
     .add_step(FilterGmailMessagesStep(archiver))
     .add_conditional_step(
         WriteMessagesStep(archiver),
-        lambda ctx: bool(ctx.get(ContextKeys.TO_ARCHIVE)) and not ctx.get("dry_run")
+        lambda ctx: bool(ctx.get(ContextKeys.TO_ARCHIVE)) and not ctx.get("dry_run"),
     )
     .add_conditional_step(
         ValidateArchiveStep(db),
-        lambda ctx: ctx.get(ContextKeys.ARCHIVED_COUNT, 0) > 0 and not ctx.get("dry_run")
+        lambda ctx: ctx.get(ContextKeys.ARCHIVED_COUNT, 0) > 0 and not ctx.get("dry_run"),
     )
 )
 
@@ -405,6 +410,7 @@ Workflows are **classes** that orchestrate steps:
 @dataclass
 class ImportConfig:
     """Configuration for import workflow."""
+
     archive_patterns: list[str]
     state_db: str
     dedupe: bool = True
@@ -414,6 +420,7 @@ class ImportConfig:
 @dataclass
 class ImportResult:
     """Result from import workflow."""
+
     imported_count: int
     skipped_count: int
     duplicate_count: int
@@ -526,12 +533,14 @@ async def execute(self, context, input_data, progress=None) -> StepResult[Filter
 
     # Handle empty input - return success, not failure
     if not scanned_messages:
-        return StepResult.ok(FilterOutput(
-            to_process=[],
-            total_count=0,
-            new_count=0,
-            duplicate_count=0,
-        ))
+        return StepResult.ok(
+            FilterOutput(
+                to_process=[],
+                total_count=0,
+                new_count=0,
+                duplicate_count=0,
+            )
+        )
 
     # Normal processing for non-empty input...
 ```
@@ -678,9 +687,7 @@ class ProgressReporter(Protocol):
 class TaskSequence(Protocol):
     """Protocol for task sequences."""
 
-    def task(
-        self, description: str, total: int | None = None
-    ) -> ContextManager[TaskHandle]:
+    def task(self, description: str, total: int | None = None) -> ContextManager[TaskHandle]:
         """Create a task within the sequence."""
         ...
 

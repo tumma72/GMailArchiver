@@ -56,10 +56,7 @@ output.print_error("Failed", "File not found")
 ### JSON Mode
 ```python
 output = OutputManager(json_mode=True)
-output.json_output({
-    "status": "success",
-    "messages_archived": 100
-})
+output.json_output({"status": "success", "messages_archived": 100})
 ```
 
 ### Progress Tracking
@@ -73,6 +70,7 @@ with output.operation_context("Archiving") as op:
 ### CommandContext (CLI commands)
 ```python
 from gmailarchiver.cli.command_context import with_context, CommandContext
+
 
 @app.command()
 @with_context(requires_db=True, has_progress=True)

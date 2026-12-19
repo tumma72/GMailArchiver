@@ -52,8 +52,7 @@ from gmailarchiver.core.deduplicator import MessageDeduplicator
 # Public API
 deduplicator = MessageDeduplicator(db_manager, hybrid_storage)
 report = deduplicator.find_and_remove_duplicates(
-    archives=["archive1.mbox", "archive2.mbox"],
-    dry_run=True
+    archives=["archive1.mbox", "archive2.mbox"], dry_run=True
 )
 ```
 
@@ -73,11 +72,7 @@ from gmailarchiver.core.archiver import GmailArchiver
 
 # Public API
 archiver = GmailArchiver(gmail_client, db_manager, hybrid_storage)
-stats = archiver.archive_messages(
-    age="3y",
-    archive_file="archive.mbox.zst",
-    dry_run=False
-)
+stats = archiver.archive_messages(age="3y", archive_file="archive.mbox.zst", dry_run=False)
 ```
 
 **Structure:**
@@ -115,10 +110,7 @@ from gmailarchiver.core.search import MessageSearcher
 
 # Public API
 searcher = MessageSearcher(db_manager)
-results = searcher.search(
-    query="from:example@gmail.com subject:invoice",
-    limit=100
-)
+results = searcher.search(query="from:example@gmail.com subject:invoice", limit=100)
 ```
 
 **Structure:**
@@ -136,10 +128,7 @@ from gmailarchiver.core.validator import ArchiveValidator
 
 # Public API
 validator = ArchiveValidator(db_manager)
-is_valid = validator.validate(
-    archive_file="archive.mbox.zst",
-    spot_check=10
-)
+is_valid = validator.validate(archive_file="archive.mbox.zst", spot_check=10)
 ```
 
 **Structure:**
@@ -158,10 +147,7 @@ from gmailarchiver.core.importer import ArchiveImporter
 
 # Public API
 importer = ArchiveImporter(db_manager, hybrid_storage, gmail_client)
-stats = importer.import_archives(
-    pattern="*.mbox",
-    deduplicate=True
-)
+stats = importer.import_archives(pattern="*.mbox", deduplicate=True)
 ```
 
 **Structure:**
@@ -185,7 +171,7 @@ stats = consolidator.consolidate(
     input_archives=["a.mbox", "b.mbox"],
     output_archive="merged.mbox",
     deduplicate=True,
-    sort_by_date=True
+    sort_by_date=True,
 )
 ```
 
@@ -205,8 +191,7 @@ from gmailarchiver.core.extractor import MessageExtractor
 # Public API
 extractor = MessageExtractor(db_manager)
 messages = extractor.extract_messages(
-    archive_file="archive.mbox.zst",
-    message_ids=["gmail_id_1", "gmail_id_2"]
+    archive_file="archive.mbox.zst", message_ids=["gmail_id_1", "gmail_id_2"]
 )
 ```
 
@@ -247,10 +232,11 @@ class CompressionStrategy(Protocol):
     def compress(self, data: bytes) -> bytes: ...
     def decompress(self, data: bytes) -> bytes: ...
 
+
 # Strategies are swappable
-GzipStrategy()   # Fast compression
-LzmaStrategy()   # High compression
-ZstdStrategy()   # Balanced (default)
+GzipStrategy()  # Fast compression
+LzmaStrategy()  # High compression
+ZstdStrategy()  # Balanced (default)
 ```
 
 ### 3. Pipeline Pattern
@@ -289,8 +275,9 @@ results = executor.execute(params)
 class MessageDeduplicator:
     def __init__(self, db_manager, hybrid_storage):
         # Depends on interfaces, not concrete classes
-        self.db = db_manager          # Abstract DBManager
+        self.db = db_manager  # Abstract DBManager
         self.storage = hybrid_storage  # Abstract HybridStorage
+
 
 # Implementation details hidden in private modules
 ```
@@ -390,6 +377,7 @@ class BrotliStrategy(CompressionStrategy):
     def decompress(self, data: bytes) -> bytes:
         return brotli.decompress(data)
 
+
 # 2. Register in facade
 # src/gmailarchiver/core/compressor/facade.py
 class Compressor:
@@ -401,12 +389,14 @@ class Compressor:
             "brotli": BrotliStrategy(),  # ← Add here
         }
 
+
 # 3. Write tests
 # tests/unit/core/compressor/test_brotli.py
 def test_brotli_compression():
     strategy = BrotliStrategy()
     compressed = strategy.compress(b"test data")
     assert strategy.decompress(compressed) == b"test data"
+
 
 # 4. No changes to __init__.py needed (facade already exported)
 ```
@@ -517,6 +507,7 @@ from ._scanner import DuplicateScanner
 def test_deduplicator_success():
     report = deduplicator.find_and_remove_duplicates(["archive.mbox"])
     assert report.removed > 0
+
 
 def test_deduplicator_handles_errors():
     with pytest.raises(DuplicateError):

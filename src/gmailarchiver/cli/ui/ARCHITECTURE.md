@@ -635,8 +635,9 @@ Every status has both color AND symbol:
 ```python
 # Good: Color + Symbol
 "✓ Passed"  # Green + checkmark
+
 "✗ Failed"  # Red + X
-"⚠ Warning" # Yellow + warning triangle
+"⚠ Warning"  # Yellow + warning triangle
 
 # Bad: Color only
 "[green]Passed[/]"  # Invisible to colorblind users
@@ -874,8 +875,10 @@ class LogLevel(Enum):
     WARNING = ("⚠", "yellow")
     ERROR = ("✗", "red")
 
+
 # In builder.py (REMOVE - duplicate)
 LOG_SYMBOLS = {...}  # Remove this
+
 
 # In builder.py._log() (UPDATE to use LogLevel directly)
 def _log(self, message: str, level: LogLevel) -> None:

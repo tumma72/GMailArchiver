@@ -1,7 +1,7 @@
 """Search command implementation."""
 
 import asyncio
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 import typer
@@ -12,7 +12,7 @@ from gmailarchiver.cli.ui.widgets import TableWidget
 from gmailarchiver.core.workflows.search import SearchConfig, SearchResult, SearchWorkflow
 
 
-class SortOrder(str, Enum):
+class SortOrder(StrEnum):
     """Sort order for search results."""
 
     descending = "descending"
@@ -171,7 +171,7 @@ def _sort_by_date(messages: list[dict[str, object]], sort: SortOrder) -> list[di
         try:
             dt = parsedate_to_datetime(str(date_str))
             return dt.isoformat()
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return str(date_str)
 
     reverse = sort == SortOrder.descending
@@ -238,7 +238,7 @@ def _format_date_short(date_str: object) -> str:
     try:
         dt = parsedate_to_datetime(str(date_str))
         return dt.strftime("%Y-%m-%d %H:%M")
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         # Fall back to truncation if parsing fails
         return str(date_str)[:16]
 

@@ -248,7 +248,7 @@ class TestSecurityScenarios:
             result = validate_file_path("file.txt\x00/etc/passwd", base_dir=str(temp_dir))
             # If it doesn't raise, it should still be within base_dir
             assert str(result).startswith(str(temp_dir))
-        except (ValueError, PathTraversalError):
+        except ValueError, PathTraversalError:
             # Either error is acceptable for security
             pass
 
@@ -261,7 +261,7 @@ class TestSecurityScenarios:
             # If accepted, must be within base_dir (compare resolved paths)
             resolved_base = temp_dir.resolve()
             assert str(result).startswith(str(resolved_base))
-        except (PathTraversalError, ValueError):
+        except PathTraversalError, ValueError:
             # Blocking is also acceptable
             pass
 

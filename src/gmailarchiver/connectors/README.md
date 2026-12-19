@@ -12,11 +12,13 @@ The connectors layer provides external system integrations: Gmail API access, OA
 import asyncio
 from gmailarchiver.connectors import GmailClient
 
+
 async def main():
     # Factory method handles authentication automatically
     async with GmailClient.create() as client:
         async for msg in client.list_messages("before:2022/01/01"):
             print(msg["id"])
+
 
 asyncio.run(main())
 ```
@@ -27,6 +29,7 @@ asyncio.run(main())
 import asyncio
 from gmailarchiver.connectors import GmailAuthenticator, GmailClient
 
+
 async def main():
     # Step 1: Authenticate
     auth = GmailAuthenticator()
@@ -36,6 +39,7 @@ async def main():
     async with GmailClient(creds) as client:
         async for msg in client.list_messages("before:2022/01/01"):
             print(msg["id"])
+
 
 asyncio.run(main())
 ```

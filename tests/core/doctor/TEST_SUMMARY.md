@@ -272,6 +272,7 @@ pytest -k "doctor" -v
 ```python
 pytestmark = pytest.mark.asyncio
 
+
 async def test_async_behavior(self) -> None:
     result = await workflow.run(config)
     assert result.success is True
@@ -301,10 +302,9 @@ mock_sequence.task.return_value.__exit__ = MagicMock(return_value=None)
 from typer.testing import CliRunner
 from gmailarchiver.cli.main import app
 
+
 def test_command(runner: CliRunner, v1_1_database: Path) -> None:
-    result = runner.invoke(
-        app, ["utilities", "doctor", "--state-db", str(v1_1_database)]
-    )
+    result = runner.invoke(app, ["utilities", "doctor", "--state-db", str(v1_1_database)])
     assert result.exit_code == 0
 ```
 

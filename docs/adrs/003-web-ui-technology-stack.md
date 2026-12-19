@@ -360,9 +360,11 @@ app.include_router(websocket.router, prefix="/ws")
 # Serve static frontend (built Svelte app)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
+
 @app.get("/")
 async def root():
     return FileResponse("static/index.html")
+
 
 # API fallback to SPA (for client-side routing)
 @app.get("/{path:path}")
@@ -467,6 +469,7 @@ app.add_middleware(
 # CSRF protection
 from fastapi_csrf_protect import CsrfProtect
 
+
 @app.post("/api/delete")
 async def delete_message(message_id: str, csrf_protect: CsrfProtect = Depends()):
     await csrf_protect.validate_csrf()
@@ -481,6 +484,7 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 security = HTTPBasic()
+
 
 def verify_credentials(credentials: HTTPBasicCredentials = Depends(security)):
     # Check against configured password
@@ -523,9 +527,11 @@ def verify_credentials(credentials: HTTPBasicCredentials = Depends(security)):
    from fastapi_cache import FastAPICache
    from fastapi_cache.backends.inmemory import InMemoryBackend
 
+
    @app.on_event("startup")
    async def startup():
        FastAPICache.init(InMemoryBackend())
+
 
    @app.get("/api/messages/{id}")
    @cache(expire=3600)  # Cache for 1 hour
